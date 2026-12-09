@@ -1,0 +1,12 @@
+{
+  "lessons": [
+    {
+      "lesson": "TB-005",
+      "run": 48311256994,
+      "artifact": 16293384781,
+      "zip_sha256": "09314c414fb59c6cb207ea0b6c8c104356645c6ff5700c33d68d41cdb6e81ba3",
+      "source_sha256": "4e4492f704ea8210a7151c284a6afc7d0f1537fb5c7dbfe83802e83e80f5affd",
+      "plan_sha256": "b6c3dc91720368957d77c98e880ed25f9bb7d2ee2d6917801d76abac6096736a"
+    }
+  ]
+}
