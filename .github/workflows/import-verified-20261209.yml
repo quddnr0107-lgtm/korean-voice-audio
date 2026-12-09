@@ -1,3 +1,4 @@
+# One-time transfer: existing verified audio only; no synthesis or site deployment.
 name: Import verified Park Sojeong archive
 on:
   push:
