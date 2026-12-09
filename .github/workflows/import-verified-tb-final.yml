@@ -1,0 +1,78 @@
+name: Import verified complete TB audio
+on:
+  push:
+    branches: [main]
+    paths: ['imports/tb-final.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: park-tb-final-archive
+  cancel-in-progress: false
+jobs:
+  import-verified:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice-audio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: quddnr0107-lgtm/korean-voice-audio
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify and publish only exact complete audio and receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess as p,zipfile
+          from pathlib import Path
+          C={'TB-004':541,'TB-005':504,'TB-018':404,'TB-024':377}
+          data=json.loads(Path('imports/tb-final.json').read_text())
+          assert set(data)=={'lessons'} and 1<=len(data['lessons'])<=4
+          seen=set()
+          def gh(*a):
+              return p.check_output(['gh',*a])
+          def digest(v):
+              return hashlib.sha256(v).hexdigest()
+          for item in data['lessons']:
+              assert set(item)=={'lesson','run','artifact','zip_sha256','source_sha256','plan_sha256'}
+              lesson,run,aid=(item[k] for k in ('lesson','run','artifact'))
+              assert lesson in C and lesson not in seen and type(run) is int and type(aid) is int
+              seen.add(lesson)
+              assert all(re.fullmatch(r'[0-9a-f]{64}',item[key]) for key in ('zip_sha256','source_sha256','plan_sha256'))
+              endpoint=f'repos/quddnr0107-lgtm/korean-voice/actions/artifacts/{aid}'
+              meta=json.loads(gh('api',endpoint))
+              assert not meta['expired'] and meta['workflow_run']['id']==run
+              assert meta['name']==f'{lesson}-full-verified-{run}'
+              assert meta['digest']=='sha256:'+item['zip_sha256']
+              root=Path('out')/lesson
+              root.mkdir(parents=True)
+              zp=root/'exact.zip'
+              url='https://api.github.com/'+endpoint+'/zip'
+              p.run(['curl','-fLsS','--proto','=https','--max-time','120','-H','Authorization: Bearer '+os.environ['GH_TOKEN'],url,'-o',str(zp)],check=True)
+              assert digest(zp.read_bytes())==item['zip_sha256']
+              with zipfile.ZipFile(zp) as z:
+                  names={Path(f).name:f for f in z.namelist()}
+                  assert len(names)==len(z.namelist())==2 and set(names)=={f'{lesson}.mp3',f'{lesson}.json'}
+                  audio=z.read(names[f'{lesson}.mp3']); rb=z.read(names[f'{lesson}.json'])
+              rec=json.loads(rb)
+              assert rec['lesson']==lesson and rec['run_id']==run and rec['sentences']==C[lesson]
+              assert rec['voice']=='Park Sojeong' and rec['source_sha256']==item['source_sha256'] and rec['plan_sha256']==item['plan_sha256']
+              assert (rec['sample_rate_hz'],rec['channels'],rec['bitrate_kbps'])==(24000,1,48)
+              assert rec['sha256']==digest(audio) and rec['bytes']==len(audio)
+              mp,rp=root/f'{lesson}.mp3',root/f'{lesson}.json'
+              mp.write_bytes(audio); rp.write_bytes(rb)
+              tag=f'park-{lesson.lower()}-{run}'
+              existing=p.run(['gh','release','view',tag,'--repo',os.environ['GH_REPO']],capture_output=True)
+              if existing.returncode:
+                  gh('release','create',tag,str(mp),str(rp),'--repo',os.environ['GH_REPO'],'--target',os.environ['GITHUB_SHA'],'--latest=false','--title',f'{lesson} 박소정 검증 음성','--notes','승인 대본으로 제작한 전편 MP3와 검증 기록입니다. 운영 사이트에는 반영하지 않았습니다.')
+              public=json.loads(gh('api',f'repos/{os.environ["GH_REPO"]}/releases/tags/{tag}'))
+              assert not public['draft']
+              assets={a['name']:a for a in public['assets']}
+              assert set(assets)=={mp.name,rp.name}
+              for asset, file in [(assets[mp.name],mp),(assets[rp.name],rp)]:
+                  assert asset['size']==file.stat().st_size and asset['digest']=='sha256:'+digest(file.read_bytes())
+              print(lesson,tag,rec['sha256'])
+          PY
