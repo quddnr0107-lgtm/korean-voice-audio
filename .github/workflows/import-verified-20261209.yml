@@ -1,0 +1,67 @@
+name: Import verified Park Sojeong archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-verified-20261209.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: archive-park-20261209
+  cancel-in-progress: false
+jobs:
+  verified-import:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice-audio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: quddnr0107-lgtm/korean-voice-audio
+    steps:
+      - name: Download the exact source artifact from GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/quddnr0107-lgtm/korean-voice/actions/artifacts/16272584799/zip' \
+            --output verified.zip
+          echo 'b33585eb4d05da73501cfdc8b6ef7a7f4f8e9e00d1104acdc4821c66ad0f927b  verified.zip' | sha256sum -c
+      - name: Verify the six MP3s and matching receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from hashlib import sha256
+          import json
+          ids={'DR-042','DR-045','DR-047','DR-076','RL-015','RL-020'}
+          dest=Path('verified')
+          dest.mkdir()
+          with ZipFile('verified.zip') as z:
+              names={Path(n).name:n for n in z.namelist()}
+              assert len(names)==len(z.namelist())==12
+              assert set(names)=={i+'.'+e for i in ids for e in ('json','mp3')}
+              for i in sorted(ids):
+                  audio=z.read(names[i+'.mp3'])
+                  receipt=z.read(names[i+'.json'])
+                  digest=sha256(audio).hexdigest()
+                  assert digest in json.loads(receipt).values()
+                  (dest/(i+'.mp3')).write_bytes(audio)
+                  (dest/(i+'.json')).write_bytes(receipt)
+                  print(i,len(audio),digest)
+          PY
+      - name: Publish verified assets in the audio-only repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=park-20261209-revised-six
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo 'Release already exists. No replacement was attempted.'
+            exit 0
+          fi
+          gh release create "$tag" verified/*.mp3 verified/*.json --repo "$GH_REPO" \
+            --target "$GITHUB_SHA" --latest=false --title '박소정 개정 강의 음성 6편' \
+            --notes '예비군법 2편, 국방부훈령 4편. MP3 및 강의별 검증 기록. 원본 합성·대본 해시는 각 검증 기록에 보존합니다.'
