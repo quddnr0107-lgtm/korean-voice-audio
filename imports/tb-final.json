@@ -1,12 +1,12 @@
 {
   "lessons": [
     {
-      "lesson": "TB-005",
-      "run": 48311256994,
-      "artifact": 16293384781,
-      "zip_sha256": "09314c414fb59c6cb207ea0b6c8c104356645c6ff5700c33d68d41cdb6e81ba3",
-      "source_sha256": "4e4492f704ea8210a7151c284a6afc7d0f1537fb5c7dbfe83802e83e80f5affd",
-      "plan_sha256": "b6c3dc91720368957d77c98e880ed25f9bb7d2ee2d6917801d76abac6096736a"
+      "lesson": "TB-018",
+      "run": 48322859344,
+      "artifact": 16294870449,
+      "zip_sha256": "aa8e7a86fa6c3f22b46280b18550796a9f4f770a8ce4e9f92abb5d610a539a8e",
+      "source_sha256": "7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c",
+      "plan_sha256": "0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52"
     }
   ]
 }
