@@ -28,7 +28,7 @@ jobs:
           python3 - <<'PY'
           import hashlib,json,os,re,subprocess as p,zipfile
           from pathlib import Path
-          C={'RL-001':225,'RL-006':217,'RL-008':665,'TB-003':470,'TB-004':541,'TB-005':504,'TB-012':589,'TB-016':626,'TB-018':404,'TB-019':406,'TB-022':450,'TB-024':377}
+          C={'RL-001':225,'RL-006':217,'RL-008':665,'RL-009':524,'RL-010':471,'RL-016':208,'TB-003':470,'TB-004':541,'TB-005':504,'TB-012':589,'TB-016':626,'TB-018':404,'TB-019':406,'TB-022':450,'TB-024':377}
           data=json.loads(Path('imports/tb-final.json').read_text())
           assert set(data)=={'lessons'} and 1<=len(data['lessons'])<=4
           seen=set()
