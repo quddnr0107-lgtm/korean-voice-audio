@@ -1,12 +1,20 @@
 {
   "lessons": [
     {
-      "lesson": "RL-008",
-      "run": 48430373946,
-      "artifact": 16352733141,
-      "zip_sha256": "bcf9fe17617154f109805ec455b4f8b4444c4dda0722f81c08dda3cb649ea9cb",
-      "source_sha256": "73328ce576f719c01b55008f679d823e6831ac64e0e5c521964edc110feadb7d",
-      "plan_sha256": "299066e481ddc9b5054bbdd358a7128f89c7dc135feca8efdca6ef86055e3035"
+      "lesson": "RL-016",
+      "run": 48435827888,
+      "artifact": 16353704193,
+      "zip_sha256": "e5bf53d84af11e14f93eaf2579455af71e5c5d41430312a28609ee2047438066",
+      "source_sha256": "70801621922f8db70dd67839af4b8413a606e903840676e8458e4544da39fb04",
+      "plan_sha256": "53c775d9bad16f71a6b234d2275e4af87a881829736793ab356ea872efd07ed4"
+    },
+    {
+      "lesson": "RL-018",
+      "run": 48438013863,
+      "artifact": 16354606219,
+      "zip_sha256": "115384b12562b6cd90a8e2a552dac8e8cb71eebdb40b59714db580c34786d725",
+      "source_sha256": "ddc8255a2c2c65b036f1c08a4b638952cdd6cb5b5d4376fee9d9e4316c2adb46",
+      "plan_sha256": "a2071b58e0b105db1b112e6f01d25346e95479fd73682a37aae6eba921ec2a4e"
     }
   ]
 }
