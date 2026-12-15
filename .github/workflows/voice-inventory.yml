@@ -1,0 +1,35 @@
+name: Voice inventory
+on:
+  push:
+    branches: [main]
+    paths: ['tools/voice_index.py', '.github/workflows/voice-inventory.yml']
+  workflow_run:
+    workflows: ['Import verified complete TB audio']
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '25 18 * * *'
+permissions:
+  contents: read
+concurrency: voice-inventory
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 tools/voice_index.py releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-inventory
+          path: voice.sqlite
+          retention-days: 7
+          if-no-files-found: error
